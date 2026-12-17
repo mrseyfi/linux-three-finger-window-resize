@@ -1,47 +1,71 @@
 # Three-Finger Window Resize for Linux XFCE
 
-A simple Touchégg configuration that allows users to enter XFCE window-resize mode with a three-finger swipe.
+A small Touchégg configuration that lets you enter XFCE window-resize mode with a three-finger upward swipe.
 
-## Overview
+## What it does
 
-This project maps a three-finger upward swipe on a touchpad to the `Alt + F8` keyboard shortcut.
-
-In XFCE, `Alt + F8` activates window resize mode. Users can then resize the active window using the keyboard arrow keys and press `Escape` to exit.
-
-## Gesture mapping
-
-| Touchpad gesture / Key | Action |
+| Gesture / Key | Action |
 |---|---|
-| Three-finger swipe up | `Alt + F8` |
+| Three-finger swipe up | Activate `Alt + F8` window-resize mode |
 | Arrow keys | Resize the active window |
 | Escape | Exit resize mode |
 
 Other default Touchégg gestures are preserved.
 
-## Tested environment
+## One-command installation
 
-- Laptop: Apple MacBook Pro 9,2 (Mid-2012)
-- Touchpad: Apple BCM5974
-- Operating system: Debian GNU/Linux 13
-- Desktop environment: XFCE 4.20
-- Display server: X11
-- Touchégg: 2.0.18
+Tested on Debian 13, XFCE 4.20, X11, Touchégg 2.0.18, and an Apple BCM5974 touchpad.
 
-## Requirements
+Open a terminal inside an XFCE X11 session and run:
 
-- Linux with a supported multitouch touchpad
-- Touchégg
-- X11 session
-- XFCE or another desktop environment configured to use `Alt + F8` for window resizing
-- A working three-finger swipe gesture
+```bash
+git clone https://github.com/mrseyfi/linux-three-finger-window-resize.git &&
+cd linux-three-finger-window-resize &&
+bash install.sh
+```
 
-## Configuration
+The installer runs as your normal user and asks for `sudo` only when system-level operations are required. It will:
 
-Touchégg user configuration:
+1. Install the Debian `touchegg` package if it is missing.
+2. Back up the existing user Touchégg configuration (if present).
+3. Change only the three-finger UP gesture in the `All` application section to send `Alt + F8`.
+4. Preserve the remaining gestures from the existing configuration.
+5. Enable and start `touchegg.service`.
+6. Ensure the Touchégg client is started by the desktop session, without replacing an already active user autostart entry.
+
+The installer is idempotent: running it again does not replace the original backup.
+
+## Uninstallation
+
+From the cloned repository directory:
+
+```bash
+bash uninstall.sh
+```
+
+The uninstaller restores the user configuration and service state recorded before installation. If the installer created the configuration, it moves it to `touchegg.conf.before-uninstall` instead of deleting it. Any post-install configuration is preserved as `touchegg.conf.before-uninstall` when restoring an older file.
+
+The Touchégg package is intentionally not removed automatically.
+
+## Requirements and compatibility
+
+- Debian GNU/Linux 13
+- XFCE desktop environment
+- X11 session (Wayland is not supported by this configuration yet)
+- A touchpad and input stack that expose three-finger swipe gestures to Touchégg
+- `sudo`, `systemd`, and `python3`
+
+The installer checks the OS, desktop session, and required files before changing the user configuration. It does not modify Touchégg's system-wide default configuration.
+
+This project has been verified on the hardware/software combination listed above. Other touchpads and systems need testing; successful installation does not guarantee that the hardware generates a usable three-finger swipe.
+
+## Manual configuration
+
+User configuration path:
 
 `~/.config/touchegg/touchegg.conf`
 
-Inside the `<application name="All">` section, replace the existing three-finger UP gesture with:
+The three-finger UP gesture is configured as:
 
 ```xml
 <gesture type="SWIPE" fingers="3" direction="UP">
@@ -54,40 +78,6 @@ Inside the `<application name="All">` section, replace the existing three-finger
 </gesture>
 ```
 
-Do not replace the entire default configuration with this snippet. Preserve the other existing gestures.
-
-## Running Touchégg
-
-Touchégg uses two components:
-
-1. System daemon:
-   `touchegg --daemon`
-
-2. Desktop session client:
-   `touchegg --client`
-
-On Debian, the system daemon can be managed with:
-
-```bash
-sudo systemctl enable --now touchegg.service
-```
-
-The client must also start automatically when the desktop session begins.
-
-## Compatibility notes
-
-This configuration has been tested on Debian 13, XFCE 4.20, X11, and an Apple BCM5974 touchpad.
-
-It is not guaranteed to work on every Linux distribution, desktop environment, touchpad, or Wayland session.
-
-The `Alt + F8` shortcut may need to be adapted for other desktop environments.
-
-## Project status
-
-Working on the tested hardware and software configuration.
-
-More testing is needed on other laptops, touchpads, and desktop environments.
-
 ## License
 
-MIT License (if distributed under MIT; add the LICENSE file before publishing).
+MIT. See [LICENSE](LICENSE).
